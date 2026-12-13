@@ -59,5 +59,11 @@ ul.history li { border-top: 1px solid #eef0f3; }
 .h-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .h-text .muted { display: block; margin: 0; font-size: .8rem; }
 .h-verdict { flex: none; max-width: 38%; color: #fff; font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-align: center; }
+#markResult { margin-top: 10px; }
+.mark-wrap { display: flex; gap: 10px; align-items: stretch; margin-bottom: 8px; }
+.mark-photo { width: 84px; height: 84px; flex: none; object-fit: cover; border-radius: 8px; background: #f4f5f7; }
+.mark-wrap .verdict { flex: 1; font-size: 1.1rem; display: flex; flex-direction: column; justify-content: center; }
+#markCard { scroll-margin-top: 64px; }
 .disclaimer { font-size: .85rem; color: #4b5563; padding: 0 4px; }
 footer { text-align: center; font-size: .8rem; color: #6b7280; padding: 16px; }
+.beta-note { font-size: .85rem; background: #fef3c7; color: #78350f; border-radius: 8px; padding: 6px 10px; margin: 8px 0 0; }

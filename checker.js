@@ -169,7 +169,48 @@
     return { ok: true, code: code, checksumOk: (10 - (sum % 10)) % 10 === check };
   }
 
-  var HHC = { checkText: checkText, checkProduct: checkProduct, checkBarcode: checkBarcode, normJa: normJa, normEn: normEn };
+  // ---------- halal mark (text read from a photo of the logo) ----------
+  // OCR misreads letters, so each Latin letter also accepts look-alikes, with
+  // optional spaces/dots between letters ("H A L A L", "HAL4L", "HALAI").
+  var LOOK = { a: 'a4@à-ä', l: 'l1i|!ı', h: 'h', o: 'o0', i: 'i1l|!', s: 's5$', e: 'e3' };
+  function looseRe(word) {
+    var parts = normEn(word).replace(/\s+/g, '').split('').map(function (ch) {
+      return LOOK[ch] ? '[' + LOOK[ch] + ']' : escRe(ch);
+    });
+    return new RegExp('(^|[^a-z0-9])' + parts.join('[\\s.\\-·]?') + '(?![a-z0-9])', 'i');
+  }
+  // Does `text` contain `word`? Short ASCII names must be whole words; longer
+  // ASCII names ignore spacing; Japanese/Arabic ignore all spaces.
+  function hasWord(text, word) {
+    if (isAscii(word)) {
+      var t = normEn(text);
+      if (word.replace(/\s/g, '').length <= 6 && !/\s/.test(word)) {
+        return new RegExp('(^|[^a-z0-9])' + escRe(normEn(word)) + '(?![a-z0-9])').test(t);
+      }
+      return t.replace(/[\s.\-·]+/g, '').indexOf(normEn(word).replace(/\s+/g, '')) !== -1;
+    }
+    return normJa(text).indexOf(normJa(word)) !== -1;
+  }
+
+  /**
+   * Look for a halal mark in text read from a photo.
+   * Returns { status: 'halal' | 'not_cert' | 'none', words, certifiers, notCert }.
+   */
+  function findHalalMark(text, cfg) {
+    cfg = cfg || root.HHC_HALAL_MARK;
+    text = String(text || '');
+    var words = cfg.HALAL_WORDS.filter(function (w) { return isAscii(w) ? looseRe(w).test(normEn(text)) : hasWord(text, w); });
+    var certifiers = cfg.CERTIFIERS.filter(function (c) { return c.names.some(function (n) { return hasWord(text, n); }); })
+      .map(function (c) {
+        return { id: c.id, country: c.country, name: c.names[0], seen: c.names.filter(function (n) { return hasWord(text, n); })[0] };
+      });
+    var notCert = cfg.NOT_CERT.filter(function (g) { return g.words.some(function (w) { return hasWord(text, w); }); });
+    var status = words.length || certifiers.length ? 'halal' : notCert.length ? 'not_cert' : 'none';
+    return { status: status, words: words, certifiers: certifiers, notCert: notCert };
+  }
+
+  var HHC = { checkText: checkText, checkProduct: checkProduct, checkBarcode: checkBarcode, findHalalMark: findHalalMark,
+              normJa: normJa, normEn: normEn };
   root.HHC = HHC;
   if (typeof module !== 'undefined' && module.exports) module.exports = HHC;
 })(typeof window !== 'undefined' ? window : globalThis);

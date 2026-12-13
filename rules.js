@@ -114,6 +114,41 @@
       reason: { en: 'Safe word', bn: 'নিরাপদ শব্দ' } }
   ];
 
+  /*
+   * Halal mark check (photo of the logo). The photo is read with OCR, then:
+   *   HALAL_WORDS : words that show a halal mark is there. Latin words are matched
+   *                 loosely, because OCR often misreads letters (HALAL -> HAL4L, HALAI).
+   *   NOT_CERT    : words for marks that look similar but are NOT halal certificates.
+   *   CERTIFIERS  : known certifying bodies. names = words printed on their logo.
+   *                 Short ASCII names (MUI, JHA) only match as whole words.
+   * To add a certifier, add one line to CERTIFIERS.
+   */
+  var HALAL_MARK = {
+    HALAL_WORDS: ['halal', 'halaal', 'حلال', 'ハラール', 'ハラル'],
+    NOT_CERT: [
+      { words: ['muslim friendly', 'ムスリムフレンドリー', 'ムスリム・フレンドリー'],
+        reason: { en: '"Muslim friendly" is not a halal certificate. It usually only means no pork or alcohol in the recipe.',
+                  bn: '"Muslim friendly" হালাল সার্টিফিকেট নয়। সাধারণত শুধু বোঝায় রেসিপিতে শূকর বা অ্যালকোহল নেই।' } },
+      { words: ['vegan', 'vegetarian', 'ヴィーガン', 'ビーガン', 'ベジタリアン'],
+        reason: { en: 'A vegan/vegetarian mark is not a halal certificate, but such products have no meat or gelatin from animals.',
+                  bn: 'ভেগান/নিরামিষ চিহ্ন হালাল সার্টিফিকেট নয়, তবে এমন পণ্যে প্রাণীর মাংস বা জেলাটিন থাকে না।' } }
+    ],
+    CERTIFIERS: [
+      { id: 'jma',   country: 'Japan',     names: ['Japan Muslim Association', '日本ムスリム協会'] },
+      { id: 'jha',   country: 'Japan',     names: ['Japan Halal Association', '日本ハラール協会', 'JHA'] },
+      { id: 'naha',  country: 'Japan',     names: ['Nippon Asia Halal Association', '日本アジアハラール協会', 'NAHA'] },
+      { id: 'mpja',  country: 'Japan',     names: ['Muslim Professional Japan', 'MPJA'] },
+      { id: 'jit',   country: 'Japan',     names: ['Japan Islamic Trust', 'JIT'] },
+      { id: 'jakim', country: 'Malaysia',  names: ['JAKIM', 'Jabatan Kemajuan Islam Malaysia'] },
+      { id: 'mui',   country: 'Indonesia', names: ['Majelis Ulama Indonesia', 'LPPOM', 'MUI'] },
+      { id: 'bpjph', country: 'Indonesia', names: ['BPJPH', 'Halal Indonesia'] },
+      { id: 'muis',  country: 'Singapore', names: ['MUIS', 'Majlis Ugama Islam Singapura'] },
+      { id: 'cicot', country: 'Thailand',  names: ['CICOT', 'Central Islamic Committee of Thailand'] },
+      { id: 'ifanca', country: 'USA',      names: ['IFANCA'] }
+    ]
+  };
+
   root.HHC_RULES = RULES;
-  if (typeof module !== 'undefined' && module.exports) module.exports = RULES;
+  root.HHC_HALAL_MARK = HALAL_MARK;
+  if (typeof module !== 'undefined' && module.exports) { module.exports = RULES; module.exports.HALAL_MARK = HALAL_MARK; }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -43,7 +43,21 @@
       c_after: 'যোগ করার পর এখানে আবার এই কোড দিয়ে যাচাই করুন। কখনো কখনো দেখাতে কয়েক মিনিট লাগে।',
       c_now: 'এখনই জানতে চাইলে প্যাকেটের 原材料名 নিচের "উপাদান নিজে লিখে যাচাই" বক্সে লিখুন।',
       h_title: 'আগের স্ক্যান', h_clear: 'সব মুছুন', h_confirm: 'আগের সব স্ক্যান মুছে ফেলবেন?',
-      h_help: 'চাপলে আবার নতুন করে যাচাই হবে। এই তালিকা শুধু এই ফোনেই থাকে।', h_noName: 'নাম জানা নেই'
+      h_help: 'চাপলে আবার নতুন করে যাচাই হবে। এই তালিকা শুধু এই ফোনেই থাকে।', h_noName: 'নাম জানা নেই',
+      m_title: 'হালাল লোগো যাচাই (পরীক্ষামূলক)',
+      m_beta: 'এই ফিচার এখনো পরীক্ষামূলক। লোগো বাঁকা থাকলে বা লেখা ছোট হলে প্রায়ই পড়তে পারে না। "পাওয়া যায়নি" মানে লোগো নেই এমন নয়, নিজের চোখে দেখে নিন।',
+      m_help: 'ফোন সোজা রেখে, হালাল চিহ্নের একদম কাছ থেকে ছবি তুলুন, যাতে লোগোটা ছবির বেশিরভাগ জায়গা জুড়ে থাকে। ছবি ফোনের ভেতরেই পড়া হয়, কোথাও পাঠানো হয় না।',
+      m_pick: 'হালাল লোগোর ছবি দিন', m_link: 'প্যাকেটে হালাল লোগো আছে? ছবি দিয়ে যাচাই করুন',
+      m_loading: 'লেখা পড়ার টুল লোড হচ্ছে (প্রথমবার ~৩.৫ MB লাগে)...', m_reading: 'ছবি থেকে লেখা পড়া হচ্ছে...',
+      m_fail: 'লেখা পড়ার টুল লোড হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', m_badImg: 'ছবিটা খোলা যায়নি।',
+      m_v_halal: 'হালাল চিহ্ন পাওয়া গেছে', m_v_not_cert: 'হালাল সার্টিফিকেট নয়', m_v_none: 'হালাল চিহ্ন পাওয়া যায়নি',
+      m_s_halal: 'ছবিতে হালাল চিহ্নের লেখা আছে।',
+      m_s_not_cert: 'এমন চিহ্ন পাওয়া গেছে যেটা দেখতে মিল, কিন্তু হালাল সার্টিফিকেট নয়।',
+      m_s_none: 'ছবিতে "HALAL", "حلال" বা "ハラール" লেখা পড়া যায়নি। লোগোটা যেন পুরো ছবি জুড়ে থাকে, এমন কাছ থেকে, সোজা করে, ভালো আলোয় আবার ছবি তুলুন।',
+      m_cert: 'সার্টিফাই করা সংস্থা', m_certUnknown: 'সংস্থার নাম চেনা যায়নি। লোগোতে যে সংস্থার নাম আছে, সেটা আসল কি না নিজে দেখে নিন।',
+      m_words: 'যে লেখা পাওয়া গেছে:',
+      m_warn: 'মনে রাখুন: লোগো নকলও হতে পারে, বা মেয়াদ শেষ হয়ে যেতে পারে। নিশ্চিত হতে সংস্থার ওয়েবসাইটে পণ্যটা খুঁজে দেখুন। আর উপাদানের যাচাইয়ে হারাম কিছু পাওয়া গেলে সেটাকে গুরুত্ব দিন।',
+      m_ocr: 'ছবি থেকে পড়া পুরো লেখা'
     },
     en: {
       scanTitle: 'Scan a barcode', scanStart: 'Start camera', scanStop: 'Stop',
@@ -82,7 +96,21 @@
       c_after: 'After adding, check this code here again. It can take a few minutes to show.',
       c_now: 'To know right now, type the 原材料名 from the pack into the "Check ingredients you type" box below.',
       h_title: 'Recent scans', h_clear: 'Clear all', h_confirm: 'Delete all recent scans?',
-      h_help: 'Tap one to check it again with fresh data. This list stays on this phone only.', h_noName: 'Name unknown'
+      h_help: 'Tap one to check it again with fresh data. This list stays on this phone only.', h_noName: 'Name unknown',
+      m_title: 'Check a halal logo (beta)',
+      m_beta: 'This feature is still experimental. It often cannot read a tilted logo or small text. "Not found" does not mean there is no logo: look for yourself.',
+      m_help: 'Hold the phone straight and take the photo close up, so the halal logo fills most of the picture. The photo is read on this phone and is not sent anywhere.',
+      m_pick: 'Photo of the halal logo', m_link: 'Halal logo on the pack? Check it with a photo',
+      m_loading: 'Loading the text reader (about 3.5 MB the first time)...', m_reading: 'Reading text from the photo...',
+      m_fail: 'The text reader did not load. Check the internet and try again.', m_badImg: 'Could not open that image.',
+      m_v_halal: 'Halal mark found', m_v_not_cert: 'Not a halal certificate', m_v_none: 'No halal mark found',
+      m_s_halal: 'The photo has the text of a halal mark.',
+      m_s_not_cert: 'Found a mark that looks similar but is not a halal certificate.',
+      m_s_none: 'Could not read "HALAL", "حلال" or "ハラール" in the photo. Try again so the logo fills the picture, straight on, in good light.',
+      m_cert: 'Certifying body', m_certUnknown: 'The certifier name was not recognised. Check that the body named on the logo is real.',
+      m_words: 'Text found:',
+      m_warn: 'Remember: logos can be fake or expired. To be sure, look the product up on the certifier\'s website. If the ingredient check found something haram, take that seriously.',
+      m_ocr: 'All text read from the photo'
     }
   };
 
@@ -97,6 +125,7 @@
     $('langBtn').textContent = lang === 'bn' ? 'English' : 'বাংলা';
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
     renderHistory();
+    if (lastMark) renderMark(lastMark);
     if (last && last.notFound) showNotFound(last.notFound);
     else if (last) render(last);
   }
@@ -178,6 +207,7 @@
     ings.forEach(function (x) { h += '<h2>' + esc(t('ingredients')) + '</h2><div class="ing">' + highlight(x.text, res.matches) + '</div>'; });
     if (p.code) h += '<p class="muted"><a href="https://world.openfoodfacts.org/product/' + encodeURIComponent(p.code) +
                      '" target="_blank" rel="noopener">' + esc(t('viewOnOff')) + '</a></p>';
+    if (p.code) h += '<p class="muted"><a href="#markCard">' + esc(t('m_link')) + '</a></p>';
     if (p.code && res.verdict === 'unknown') h += contributeBox(p.code, false);
     box.innerHTML = h; box.hidden = false;
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -260,6 +290,112 @@
     r.ingredients = text.trim() ? [{ text: text }] : [];
     last = { manual: text, result: r };
     render(last);
+  };
+
+  // ---------- halal logo photo (OCR runs in the browser with Tesseract.js) ----------
+  var OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  var OCR_LANGS = 'https://tessdata.projectnaptha.com/4.0.0_fast'; // small "fast" models: eng+jpn ~3.5 MB, cached after first use
+  var ocrWorker = null, lastMark = null;
+
+  function loadScript(src) {
+    return new Promise(function (ok, bad) {
+      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    });
+  }
+  function getOcr() {
+    if (ocrWorker) return ocrWorker;
+    ocrWorker = (window.Tesseract ? Promise.resolve() : loadScript(OCR_JS)).then(function () {
+      // eng+jpn only: adding Arabic made OCR read the Latin "HALAL" as Arabic letters
+      return Tesseract.createWorker(['eng', 'jpn'], 1, {
+        langPath: OCR_LANGS,
+        logger: function (m) {
+          if (m && typeof m.progress === 'number' && /load|init/.test(m.status || '')) {
+            $('markMsg').textContent = t('m_loading') + ' ' + Math.round(m.progress * 100) + '%';
+          }
+        }
+      });
+    });
+    ocrWorker.catch(function () { ocrWorker = null; }); // allow a retry later
+    return ocrWorker;
+  }
+
+  // OCR skips text inside a filled shape (a green circle logo) when the shape is small in
+  // the photo, but reads it well once the shape fills the frame. So we read the whole
+  // photo, then zoomed-in centre crops, as if the user had zoomed in on the logo.
+  var CROPS = [1, 0.6, 0.4];
+  function prepareImages(file) {
+    return new Promise(function (ok, bad) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var crops = CROPS.map(function (f) {
+          var cw = img.width * f, ch = img.height * f, sc = 1000 / Math.max(cw, ch);
+          var c = document.createElement('canvas'); c.width = Math.round(cw * sc); c.height = Math.round(ch * sc);
+          var g = c.getContext('2d');
+          g.drawImage(img, (img.width - cw) / 2, (img.height - ch) / 2, cw, ch, 0, 0, c.width, c.height);
+          var d = g.getImageData(0, 0, c.width, c.height), px = d.data;
+          for (var i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+          g.putImageData(d, 0, 0);
+          return c;
+        });
+        ok({ url: url, crops: crops });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); bad(); };
+      img.src = url;
+    });
+  }
+
+  function renderMark(m) {
+    var r = m.result;
+    var cls = r.status === 'halal' ? 'v-clear' : r.status === 'not_cert' ? 'v-doubtful' : 'v-unknown';
+    var h = '<div class="mark-wrap"><img class="mark-photo" src="' + esc(m.url) + '" alt="">' +
+            '<div class="verdict ' + cls + '">' + esc(t('m_v_' + r.status)) + '<small>' + esc(t('m_s_' + r.status)) + '</small></div></div>';
+    if (r.words.length) h += '<p>' + esc(t('m_words')) + ' <strong>' + r.words.map(esc).join(', ') + '</strong></p>';
+    if (r.status === 'halal') {
+      if (r.certifiers.length) {
+        h += '<ul class="matches">' + r.certifiers.map(function (c) {
+          return '<li class="cleared"><span class="tag">' + esc(t('m_cert')) + '</span><strong>' + esc(c.name) + '</strong> (' + esc(c.country) + ')' +
+                 (c.seen !== c.name ? '<br><span class="muted">' + esc(c.seen) + '</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+      } else {
+        h += '<p class="muted">' + esc(t('m_certUnknown')) + '</p>';
+      }
+    }
+    r.notCert.forEach(function (n) { h += '<ul class="matches"><li class="doubtful">' + esc(n.reason[lang] || n.reason.en) + '</li></ul>'; });
+    if (r.status !== 'none') h += '<p class="muted">' + esc(t('m_warn')) + '</p>';
+    if (m.text.trim()) h += '<details><summary class="muted">' + esc(t('m_ocr')) + '</summary><div class="ing">' + esc(m.text.trim()) + '</div></details>';
+    $('markResult').innerHTML = h;
+  }
+
+  $('markInput').onchange = function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    $('markResult').innerHTML = '';
+    $('markMsg').textContent = t('m_loading');
+    var pics;
+    prepareImages(file)
+      .then(function (p) { pics = p; return getOcr().catch(function () { throw 'ocr'; }); })
+      .then(function (worker) {
+        // read each crop in turn; stop as soon as a halal mark is found
+        var text = '';
+        var step = function (i) {
+          if (i >= pics.crops.length) return text;
+          $('markMsg').textContent = t('m_reading') + ' (' + (i + 1) + '/' + pics.crops.length + ')';
+          return worker.recognize(pics.crops[i]).then(function (res) {
+            text += res.data.text + '\n';
+            return HHC.findHalalMark(text).status === 'halal' ? text : step(i + 1);
+          });
+        };
+        return step(0);
+      })
+      .then(function (text) {
+        $('markMsg').textContent = '';
+        if (lastMark) URL.revokeObjectURL(lastMark.url);
+        lastMark = { url: pics.url, text: text, result: HHC.findHalalMark(text) };
+        renderMark(lastMark);
+        $('markCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function (err) { $('markMsg').textContent = t(err === 'ocr' ? 'm_fail' : 'm_badImg'); });
   };
 
   // ---------- camera ----------

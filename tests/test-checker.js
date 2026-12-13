@@ -55,5 +55,27 @@ expect('full-width ４９０１００２１３３５１１', HHC.checkBarcode('�
 expect('EAN-8 49123456', HHC.checkBarcode('49123456').ok, true);
 expect('too short', HHC.checkBarcode('12345').ok, false);
 
+console.log('\nHalal mark (text as OCR might read it from a logo photo):');
+const marks = [
+  ['HALAL\nJAKIM\nMALAYSIA', 'halal', 'jakim'],
+  ['H A L A L  حلال', 'halal', ''],
+  ['HAL4L certified', 'halal', ''],                    // OCR misread 4 for A
+  ['HALAI MUI', 'halal', 'mui'],                       // OCR misread I for L
+  ['ハラール認証 日本アジアハラール協会', 'halal', 'naha'],
+  ['حلال', 'halal', ''],
+  ['Japan Muslim Association', 'halal', 'jma'],        // certifier name alone still counts
+  ['MUSLIM FRIENDLY no pork no alcohol', 'not_cert', ''],
+  ['ムスリムフレンドリー', 'not_cert', ''],
+  ['Vegan', 'not_cert', ''],
+  ['Original flavour, 120g', 'none', ''],
+  ['HALLOWEEN special', 'none', ''],                   // "hal" inside another word
+  ['COMMUNITY news', 'none', ''],                      // "mui" inside a word must not match
+  ['', 'none', ''],
+];
+marks.forEach(([t, want, cert]) => {
+  const r = HHC.findHalalMark(t);
+  expect(JSON.stringify(t), r.status + (cert ? ' ' + r.certifiers.map(c => c.id).join(',') : ''), want + (cert ? ' ' + cert : ''));
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
