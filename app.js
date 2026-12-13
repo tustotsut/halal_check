@@ -19,7 +19,7 @@
       camDenied: 'ক্যামেরার অনুমতি দেওয়া হয়নি। ব্রাউজারের ঠিকানার পাশের 🔒 চিহ্নে চেপে ক্যামেরা Allow করুন, তারপর পেজ রিলোড করুন।',
       camNone: 'এই ডিভাইসে কোনো ক্যামেরা পাওয়া যায়নি। বারকোডের ছবি দিন বা কোড লিখুন।',
       camBusy: 'ক্যামেরা অন্য কোনো অ্যাপ ব্যবহার করছে। সেই অ্যাপ বন্ধ করে আবার চেষ্টা করুন।', libMissing: 'স্ক্যানার লোড হয়নি। ইন্টারনেট দেখে পেজ রিলোড করুন, বা কোড লিখুন।',
-      photoFail: 'ছবিতে বারকোড পড়া যায়নি। আরও কাছ থেকে, পরিষ্কার আলোয় ছবি নিন।', scanning: 'বারকোড ক্যামেরার সামনে ধরুন...',
+      photoFail: 'ছবিতে বারকোড পড়া যায়নি। আরও কাছ থেকে, পরিষ্কার আলোয় ছবি নিন।', scanning: 'বারকোডটা সাদা ফ্রেমের ভেতরে রাখুন, ফোন ১০-২০ সেমি দূরে ধরে একটু স্থির রাখুন...',
       v_haram: 'হারাম', v_doubtful: 'সন্দেহজনক', v_clear: 'হারাম উপাদান পাওয়া যায়নি', v_unknown: 'জানা যায়নি',
       s_haram: 'নিচের উপাদানের কারণে', s_doubtful: 'উৎস নিশ্চিত নয় এমন উপাদান আছে',
       s_clear: 'তালিকার কোনো হারাম বা সন্দেহজনক উপাদান মেলেনি। এটা হালাল সার্টিফিকেট নয়।',
@@ -76,7 +76,7 @@
       camDenied: 'Camera permission was not given. Tap the 🔒 next to the address, allow the camera, then reload the page.',
       camNone: 'No camera was found on this device. Use a photo of the barcode or type the code.',
       camBusy: 'Another app is using the camera. Close it and try again.', libMissing: 'The scanner did not load. Check the internet and reload, or type the code.',
-      photoFail: 'Could not read a barcode in the photo. Try closer, in good light.', scanning: 'Hold the barcode in front of the camera...',
+      photoFail: 'Could not read a barcode in the photo. Try closer, in good light.', scanning: 'Keep the barcode inside the white frame, 10-20 cm away, and hold still for a moment...',
       v_haram: 'Haram', v_doubtful: 'Doubtful', v_clear: 'No haram ingredient found', v_unknown: 'Unknown',
       s_haram: 'Because of the ingredients below', s_doubtful: 'Has ingredients of unclear source',
       s_clear: 'Nothing from the haram or doubtful list matched. This is not a halal certificate.',
@@ -430,11 +430,29 @@
   };
 
   // ---------- camera ----------
-  var scanner = null;
-  function formats() {
-    var F = window.Html5QrcodeSupportedFormats;
-    return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E];
+  // The phone's own BarcodeDetector is used when it can read EAN (Android Chrome).
+  // Otherwise (iPhone, desktop) the same API comes from zxing-cpp compiled to wasm,
+  // loaded only the first time. It reads the full camera image, so small or
+  // slightly blurred barcodes still work.
+  var ZXING_JS = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js';
+  var FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
+  var detectorP = null, stream = null, scanning = false;
+
+  function getDetector() {
+    if (detectorP) return detectorP;
+    var native = window.BarcodeDetector && BarcodeDetector.getSupportedFormats
+      ? BarcodeDetector.getSupportedFormats().then(function (f) { return f.indexOf('ean_13') !== -1; }, function () { return false; })
+      : Promise.resolve(false);
+    detectorP = native.then(function (ok) {
+      if (ok) return new BarcodeDetector({ formats: FORMATS });
+      return (window.BarcodeDetectionAPI ? Promise.resolve() : loadScript(ZXING_JS)).then(function () {
+        return new BarcodeDetectionAPI.BarcodeDetector({ formats: FORMATS });
+      });
+    });
+    detectorP.catch(function () { detectorP = null; }); // allow a retry
+    return detectorP;
   }
+
   // Turn the browser's camera error into a plain message (never show the raw English error)
   function camErrorKey(err) {
     var s = String((err && (err.name || err.message)) || err || '');
@@ -443,32 +461,91 @@
     if (/NotReadable|TrackStart|in use|Could not start/i.test(s)) return 'camBusy';
     return 'camFail';
   }
+
   function stopScan() {
-    $('stopBtn').hidden = true; $('scanBtn').hidden = false;
-    if (scanner) { var s = scanner; scanner = null; s.stop().catch(function () {}).then(function () { s.clear(); }); }
+    scanning = false;
+    $('stopBtn').hidden = true; $('scanBtn').hidden = false; $('reader').hidden = true;
+    if (stream) { stream.getTracks().forEach(function (tr) { tr.stop(); }); stream = null; }
+    $('camVideo').srcObject = null;
   }
+
+  function scanLoop(det) {
+    var v = $('camVideo');
+    if (!scanning) return;
+    var next = function () { if (scanning) setTimeout(function () { scanLoop(det); }, 120); };
+    if (v.readyState < 2) { next(); return; }
+    det.detect(v).then(function (codes) {
+      if (!scanning) return;
+      var hit = codes.filter(function (c) { return HHC.checkBarcode(c.rawValue).checksumOk; })[0];
+      if (!hit) { next(); return; }
+      if (navigator.vibrate) navigator.vibrate(80);
+      $('scanMsg').textContent = '';
+      stopScan();
+      lookup(hit.rawValue);
+    }, next);
+  }
+
   $('scanBtn').onclick = function () {
-    if (!window.Html5Qrcode) { $('scanMsg').textContent = t('libMissing'); return; }
-    if (!window.isSecureContext) { $('scanMsg').textContent = t('camNeedHttps'); return; }
-    scanner = new Html5Qrcode('reader', { formatsToSupport: formats(), verbose: false,
-                                          experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('scanMsg').textContent = t('camNeedHttps'); return;
+    }
     $('scanBtn').hidden = true; $('stopBtn').hidden = false; $('scanMsg').textContent = t('scanning');
-    scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 280, height: 140 } },
-      function (text) { if (navigator.vibrate) navigator.vibrate(80); $('scanMsg').textContent = ''; stopScan(); lookup(text); },
-      function () { /* no barcode in this frame yet */ })
-      .catch(function (err) { $('scanMsg').textContent = t(camErrorKey(err)); stopScan(); });
+    scanning = true;
+    // ask for a sharp picture: high resolution, back camera, continuous autofocus where supported
+    var cam = navigator.mediaDevices.getUserMedia({ audio: false, video: {
+      facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    Promise.all([cam, getDetector().catch(function () { throw 'lib'; })])
+      .then(function (res) {
+        stream = res[0];
+        if (!scanning) { stopScan(); return; }
+        var track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) {
+          track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+        }
+        var v = $('camVideo');
+        v.srcObject = stream; $('reader').hidden = false;
+        return v.play().then(function () { scanLoop(res[1]); });
+      })
+      .catch(function (err) {
+        cam.then(function (s) { s.getTracks().forEach(function (tr) { tr.stop(); }); }, function () {});
+        $('scanMsg').textContent = t(err === 'lib' ? 'libMissing' : camErrorKey(err));
+        stopScan();
+      });
   };
   $('stopBtn').onclick = stopScan;
+  // free the camera when the user leaves the page or switches app
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && scanning) { stopScan(); $('scanMsg').textContent = ''; }
+  });
 
   $('photoInput').onchange = function (e) {
     var file = e.target.files && e.target.files[0];
+    e.target.value = '';
     if (!file) return;
-    if (!window.Html5Qrcode) { $('scanMsg').textContent = t('libMissing'); return; }
-    var reader = new Html5Qrcode('reader', { formatsToSupport: formats(), verbose: false });
-    reader.scanFile(file, false)
-      .then(function (text) { $('scanMsg').textContent = ''; lookup(text); })
-      .catch(function () { $('scanMsg').textContent = t('photoFail'); })
-      .then(function () { e.target.value = ''; reader.clear(); });
+    $('scanMsg').textContent = t('loading');
+    var bmp;
+    Promise.all([createImageBitmap(file), getDetector().catch(function () { throw 'lib'; })])
+      .then(function (res) {
+        bmp = res[0];
+        var det = res[1];
+        return det.detect(bmp).then(function (codes) {
+          if (codes.length) return codes;
+          // very large photos: try once more at a smaller size
+          var sc = 1600 / Math.max(bmp.width, bmp.height);
+          if (sc >= 1) return codes;
+          var c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+          c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+          return det.detect(c);
+        });
+      })
+      .then(function (codes) {
+        var hit = codes.filter(function (c) { return HHC.checkBarcode(c.rawValue).ok; })[0];
+        if (!hit) { $('scanMsg').textContent = t('photoFail'); return; }
+        $('scanMsg').textContent = '';
+        lookup(hit.rawValue);
+      })
+      .catch(function (err) { $('scanMsg').textContent = t(err === 'lib' ? 'libMissing' : 'photoFail'); })
+      .then(function () { if (bmp && bmp.close) bmp.close(); });
   };
 
   applyLang();

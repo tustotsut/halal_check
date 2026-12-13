@@ -15,7 +15,7 @@
   <main>
     <section class="card">
       <h2 data-t="scanTitle"></h2>
-      <div id="reader"></div>
+      <div id="reader" hidden><video id="camVideo" playsinline muted></video><div class="guide"></div></div>
       <div class="row">
         <button id="scanBtn" type="button" data-t="scanStart"></button>
         <button id="stopBtn" type="button" class="secondary" hidden data-t="scanStop"></button>
@@ -76,8 +76,6 @@
 
   <script src="rules.js"></script>
   <script src="checker.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
-          onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.body.appendChild(s);"></script>
   <script src="app.js"></script>
 </body>
 </html>
