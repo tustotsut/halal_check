@@ -36,5 +36,16 @@ ul.matches li.cleared { border-color: #15803d; }
 .tag { font-size: .75rem; font-weight: 700; text-transform: uppercase; margin-right: 6px; }
 .ing { font-size: .9rem; background: #f9fafb; padding: 8px; border-radius: 8px; word-break: break-word; }
 mark.haram { background: #fecaca; } mark.doubtful { background: #fde68a; } mark.note { background: #dbeafe; }
+.contribute { margin-top: 14px; padding: 12px; border: 2px dashed #86efac; border-radius: 10px; background: #f0fdf4; }
+.contribute h3 { font-size: .95rem; margin: 12px 0 4px; }
+.contribute ol { margin: 4px 0 8px; padding-left: 22px; }
+.contribute li { margin-bottom: 4px; }
+.contribute details { margin-top: 10px; }
+.contribute summary { cursor: pointer; font-weight: 600; color: #166534; }
+.code-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+a.btn { display: inline-block; padding: 10px 14px; border-radius: 8px; background: #166534; color: #fff; text-decoration: none; font-weight: 600; }
+a.btn.secondary { background: #6b7280; }
+.small-btn { padding: 4px 10px; font-size: .85rem; background: #6b7280; }
 .disclaimer { font-size: .85rem; color: #4b5563; padding: 0 4px; }
 footer { text-align: center; font-size: .8rem; color: #6b7280; padding: 16px; }

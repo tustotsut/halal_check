@@ -24,7 +24,24 @@
       haram: 'হারাম', doubtful: 'সন্দেহ', note: 'নোট', cleared: 'ঠিক আছে', clearedBy: 'কারণ লেখা আছে:',
       found: 'যা পাওয়া গেছে', ingredients: 'উপাদান (原材料名)', halalLabel: 'Open Food Facts-এ হালাল লেবেল দেওয়া আছে',
       veganLabel: 'ভেগান/নিরামিষ লেবেল', fromAllergens: 'অ্যালার্জি তালিকা থেকে', fromAdditives: 'অ্যাডিটিভ তালিকা থেকে',
-      viewOnOff: 'Open Food Facts-এ দেখুন', manualProduct: 'আপনার লেখা উপাদান', times: 'বার'
+      viewOnOff: 'Open Food Facts-এ দেখুন', manualProduct: 'আপনার লেখা উপাদান', times: 'বার',
+      c_titleNew: 'এই পণ্যটা যোগ করে সবাইকে সাহায্য করুন', c_titleEdit: 'এই পণ্যের উপাদান যোগ করে সবাইকে সাহায্য করুন',
+      c_intro: 'Open Food Facts সবার জন্য ফ্রি, সাধারণ মানুষই তথ্য যোগ করেন। আপনি একবার যোগ করলে, এরপর যে-ই এই বারকোড স্ক্যান করবে, সে-ই ফল দেখতে পাবে। ৩-৪ মিনিট লাগে।',
+      c_easyTitle: 'সবচেয়ে সহজ উপায়: Open Food Facts অ্যাপ',
+      c_easy1: 'নিচের বোতাম থেকে ফ্রি অ্যাপটা নামান।', c_easy2: 'অ্যাপ খুলে এই পণ্যের বারকোড স্ক্যান করুন।',
+      c_easy3: 'অ্যাপ যা ছবি চায় তুলুন। সবচেয়ে জরুরি: সামনের দিকের ছবি আর 原材料名 (উপাদানের তালিকা) লেখা অংশের পরিষ্কার ছবি।',
+      c_easy4: 'অ্যাপ নিজেই ছবি থেকে লেখা পড়ে নেয়। ঠিক আছে কি না দেখে Save করুন।',
+      c_android: 'Android অ্যাপ', c_ios: 'iPhone অ্যাপ',
+      c_webTitle: 'অথবা ওয়েবসাইটে (অ্যাপ ছাড়া)',
+      c_web1: 'নিচের বোতাম চাপুন। প্রথমবার ফ্রি অ্যাকাউন্ট খুলতে হবে (ইমেইল দিয়ে)।',
+      c_web2: 'বারকোড আগে থেকেই বসানো থাকবে। পণ্যের নাম লিখুন।',
+      c_web3: 'ছবি দিন: সামনের দিক, আর 原材料名 অংশ।',
+      c_web4: '"Ingredients" ঘরে 原材料名-এর লেখাটা হুবহু লিখুন, তারপর Save।',
+      c_webBtnNew: 'ওয়েবসাইটে পণ্য যোগ করুন', c_webBtnEdit: 'ওয়েবসাইটে উপাদান যোগ করুন',
+      c_copy: 'বারকোড কপি করুন', c_copied: 'কপি হয়েছে',
+      c_tips: 'খেয়াল রাখুন: ছবি সোজা করে, ভালো আলোয় তুলুন। ছবিতে কোনো মানুষের মুখ রাখবেন না। যা যোগ করবেন তা সবার জন্য খোলা থাকবে।',
+      c_after: 'যোগ করার পর এখানে আবার এই কোড দিয়ে যাচাই করুন। কখনো কখনো দেখাতে কয়েক মিনিট লাগে।',
+      c_now: 'এখনই জানতে চাইলে প্যাকেটের 原材料名 নিচের "উপাদান নিজে লিখে যাচাই" বক্সে লিখুন।'
     },
     en: {
       scanTitle: 'Scan a barcode', scanStart: 'Start camera', scanStop: 'Stop',
@@ -44,7 +61,24 @@
       haram: 'Haram', doubtful: 'Doubtful', note: 'Note', cleared: 'OK', clearedBy: 'because it says:',
       found: 'What was found', ingredients: 'Ingredients (原材料名)', halalLabel: 'Halal label listed on Open Food Facts',
       veganLabel: 'Vegan/vegetarian label', fromAllergens: 'from allergen list', fromAdditives: 'from additives list',
-      viewOnOff: 'View on Open Food Facts', manualProduct: 'Ingredients you typed', times: 'times'
+      viewOnOff: 'View on Open Food Facts', manualProduct: 'Ingredients you typed', times: 'times',
+      c_titleNew: 'Help everyone: add this product', c_titleEdit: 'Help everyone: add this product\'s ingredients',
+      c_intro: 'Open Food Facts is free and filled in by ordinary people. Once you add it, anyone who scans this barcode will get a result. It takes 3-4 minutes.',
+      c_easyTitle: 'Easiest way: the Open Food Facts app',
+      c_easy1: 'Get the free app with the button below.', c_easy2: 'Open the app and scan this product\'s barcode.',
+      c_easy3: 'Take the photos it asks for. Most important: the front, and a clear photo of the 原材料名 (ingredients) panel.',
+      c_easy4: 'The app reads the text from the photo itself. Check it, then Save.',
+      c_android: 'Android app', c_ios: 'iPhone app',
+      c_webTitle: 'Or on the website (no app)',
+      c_web1: 'Tap the button below. The first time, make a free account (with email).',
+      c_web2: 'The barcode is already filled in. Type the product name.',
+      c_web3: 'Add photos: the front, and the 原材料名 panel.',
+      c_web4: 'Type the 原材料名 text exactly into "Ingredients", then Save.',
+      c_webBtnNew: 'Add the product on the website', c_webBtnEdit: 'Add ingredients on the website',
+      c_copy: 'Copy barcode', c_copied: 'Copied',
+      c_tips: 'Tips: take photos straight on, in good light. Keep people\'s faces out of photos. What you add is open for everyone.',
+      c_after: 'After adding, check this code here again. It can take a few minutes to show.',
+      c_now: 'To know right now, type the 原材料名 from the pack into the "Check ingredients you type" box below.'
     }
   };
 
@@ -58,9 +92,44 @@
     document.documentElement.lang = lang;
     $('langBtn').textContent = lang === 'bn' ? 'English' : 'বাংলা';
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    if (last) render(last);
+    if (last && last.notFound) showNotFound(last.notFound);
+    else if (last) render(last);
   }
   $('langBtn').onclick = function () { lang = lang === 'bn' ? 'en' : 'bn'; localStorage.setItem('hhc-lang', lang); applyLang(); };
+
+  // ---------- "add it to Open Food Facts" helper ----------
+  var OFF = 'https://world.openfoodfacts.org/cgi/product.pl';
+  var APP_ANDROID = 'https://play.google.com/store/apps/details?id=org.openfoodfacts.scanner';
+  var APP_IOS = 'https://apps.apple.com/app/open-food-facts/id588797948';
+
+  // isNew: product is not in the database at all; otherwise it exists but has no ingredients
+  function contributeBox(code, isNew) {
+    var c = encodeURIComponent(code);
+    var web = isNew ? OFF + '?type=search_or_add&action=process&code=' + c : OFF + '?type=edit&code=' + c;
+    var link = function (href, label, cls) {
+      return '<a class="btn' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+    };
+    var steps = function (keys) { return '<ol>' + keys.map(function (k) { return '<li>' + esc(t(k)) + '</li>'; }).join('') + '</ol>'; };
+    return '<div class="contribute">' +
+      '<h2>' + esc(t(isNew ? 'c_titleNew' : 'c_titleEdit')) + '</h2>' +
+      '<p>' + esc(t('c_intro')) + '</p>' +
+      '<p class="code-line">JAN <strong>' + esc(code) + '</strong> ' +
+        '<button type="button" class="small-btn" data-copy="' + esc(code) + '">' + esc(t('c_copy')) + '</button></p>' +
+      '<h3>' + esc(t('c_easyTitle')) + '</h3>' + steps(['c_easy1', 'c_easy2', 'c_easy3', 'c_easy4']) +
+      '<div class="btns">' + link(APP_ANDROID, t('c_android')) + link(APP_IOS, t('c_ios')) + '</div>' +
+      '<details><summary>' + esc(t('c_webTitle')) + '</summary>' + steps(['c_web1', 'c_web2', 'c_web3', 'c_web4']) +
+        '<div class="btns">' + link(web, t(isNew ? 'c_webBtnNew' : 'c_webBtnEdit'), 'secondary') + '</div></details>' +
+      '<p class="muted">' + esc(t('c_tips')) + '</p>' +
+      '<p class="muted">' + esc(t('c_after')) + ' ' + esc(t('c_now')) + '</p>' +
+      '</div>';
+  }
+
+  $('result').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b) return;
+    var done = function () { b.textContent = t('c_copied'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(done, function () {});
+  });
 
   // ---------- result ----------
   function highlight(text, matches) {
@@ -104,11 +173,20 @@
     ings.forEach(function (x) { h += '<h2>' + esc(t('ingredients')) + '</h2><div class="ing">' + highlight(x.text, res.matches) + '</div>'; });
     if (p.code) h += '<p class="muted"><a href="https://world.openfoodfacts.org/product/' + encodeURIComponent(p.code) +
                      '" target="_blank" rel="noopener">' + esc(t('viewOnOff')) + '</a></p>';
+    if (p.code && res.verdict === 'unknown') h += contributeBox(p.code, false);
     box.innerHTML = h; box.hidden = false;
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function message(html) { var box = $('result'); box.innerHTML = '<p>' + html + '</p>'; box.hidden = false; last = null; }
+  function showNotFound(code) {
+    var box = $('result');
+    box.innerHTML = '<div class="verdict v-unknown">' + esc(t('v_unknown')) + '<small>' + esc(t('notFound')) + '</small></div>' +
+                    contributeBox(code, true);
+    box.hidden = false;
+    last = { notFound: code };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   // ---------- lookup ----------
   function lookup(raw) {
@@ -119,7 +197,7 @@
     fetch(API + b.code + '.json?fields=' + FIELDS)
       .then(function (res) { return res.json().catch(function () { return { status: 0 }; }); })
       .then(function (data) {
-        if (!data || data.status !== 1 || !data.product) { message(esc(t('notFound')) + ' (JAN ' + esc(b.code) + ')'); return; }
+        if (!data || data.status !== 1 || !data.product) { showNotFound(b.code); return; }
         data.product.code = data.product.code || b.code;
         last = { product: data.product, result: HHC.checkProduct(data.product) };
         render(last);
