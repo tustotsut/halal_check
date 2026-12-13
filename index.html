@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Halal Haram Check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Halal Haram Check</h1>
+    <button id="langBtn" class="small" type="button">English</button>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 data-t="scanTitle"></h2>
+      <div id="reader"></div>
+      <div class="row">
+        <button id="scanBtn" type="button" data-t="scanStart"></button>
+        <button id="stopBtn" type="button" class="secondary" hidden data-t="scanStop"></button>
+      </div>
+      <label class="file">
+        <span data-t="scanPhoto"></span>
+        <input id="photoInput" type="file" accept="image/*" capture="environment">
+      </label>
+      <p id="scanMsg" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2 data-t="manualTitle"></h2>
+      <form id="codeForm" class="row">
+        <input id="codeInput" inputmode="numeric" autocomplete="off" placeholder="4901234567894">
+        <button type="submit" data-t="check"></button>
+      </form>
+    </section>
+
+    <section id="result" class="card" hidden></section>
+
+    <section class="card">
+      <h2 data-t="pasteTitle"></h2>
+      <p class="muted" data-t="pasteHelp"></p>
+      <textarea id="ingInput" rows="4" placeholder="砂糖、水飴、ゼラチン、乳化剤 ..."></textarea>
+      <button id="ingBtn" type="button" data-t="check"></button>
+    </section>
+
+    <p class="disclaimer" data-t="disclaimer"></p>
+  </main>
+
+  <footer>
+    <span data-t="credit"></span>
+    <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener">Open Food Facts</a>
+    (ODbL)
+  </footer>
+
+  <script src="rules.js"></script>
+  <script src="checker.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+          onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.body.appendChild(s);"></script>
+  <script src="app.js"></script>
+</body>
+</html>

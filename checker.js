@@ -1,0 +1,175 @@
+/*
+ * Halal Haram Check - matching logic (no UI here).
+ * Works in the browser (window.HHC) and in Node (require('./checker.js')).
+ */
+(function (root) {
+  var LEVEL_RANK = { haram: 3, doubtful: 2, note: 1, ok: 0 };
+
+  // Japanese text: full/half width unified, hiragana -> katakana, lower case, no spaces.
+  function normJa(s) {
+    s = String(s || '').normalize('NFKC').toLowerCase();
+    s = s.replace(/[ぁ-ゖ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) + 0x60); });
+    return s.replace(/\s+/g, '');
+  }
+  // English text: lower case, E-numbers written as "e471".
+  function normEn(s) {
+    s = String(s || '').normalize('NFKC').toLowerCase();
+    s = s.replace(/\be[\s\-]?(\d{3,4})([a-z])?\b/g, 'e$1');
+    return s.replace(/[’`]/g, "'");
+  }
+  function isAscii(t) { return /^[\x00-\x7f]*$/.test(t); }
+  function escRe(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  function compile(rules) {
+    var ja = [], en = [];
+    rules.forEach(function (r) {
+      var unlessJa = (r.unless || []).filter(function (u) { return !isAscii(u); }).map(normJa);
+      var unlessEn = (r.unless || []).filter(isAscii).map(normEn);
+      (r.terms || []).forEach(function (t) {
+        if (isAscii(t)) {
+          var nt = normEn(t);
+          // whole word, optional plural, E-numbers may carry a letter (e472e)
+          var tail = /^e\d{3,4}$/.test(nt) ? '[a-z]?' : '(?:e?s)?';
+          en.push({ rule: r, term: t, re: new RegExp('(^|[^a-z0-9])(' + escRe(nt) + tail + ')(?![a-z0-9])', 'g'), unless: unlessEn });
+        } else {
+          ja.push({ rule: r, term: t, nt: normJa(t), unless: unlessJa });
+        }
+      });
+    });
+    return { ja: ja, en: en };
+  }
+
+  // "unless" words only count inside the same ingredient: from the previous
+  // separator (、 , ・ / ;) to the next one, including any (...) right after it.
+  // So 乳化剤(大豆由来) is cleared, but ゼラチン、魚肉 is not.
+  var SEP = /[、,・\/;。]/;
+  function sameItem(text, start, end) {
+    var a = start;
+    while (a > 0 && !SEP.test(text[a - 1]) && text[a - 1] !== '(') a--;
+    var b = end, depth = 0;
+    while (b < text.length) {
+      var ch = text[b];
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') { if (depth === 0) break; depth--; }
+      else if (depth === 0 && SEP.test(ch)) break;
+      b++;
+    }
+    return text.slice(a, start) + '|' + text.slice(end, b);
+  }
+
+  function near(text, start, end, words) {
+    if (!words.length) return null;
+    var around = sameItem(text, start, end);
+    for (var i = 0; i < words.length; i++) if (around.indexOf(words[i]) !== -1) return words[i];
+    return null;
+  }
+
+  // Keep longest matches; overlapping shorter matches are dropped.
+  function resolve(cands) {
+    cands.sort(function (a, b) {
+      return (b.end - b.start) - (a.end - a.start) || LEVEL_RANK[b.rule.level] - LEVEL_RANK[a.rule.level];
+    });
+    var taken = [];
+    return cands.filter(function (c) {
+      for (var i = 0; i < taken.length; i++) if (c.start < taken[i].end && taken[i].start < c.end) return false;
+      taken.push(c); return true;
+    });
+  }
+
+  function scan(text, source, compiled) {
+    var out = [];
+    var tj = normJa(text), te = normEn(text);
+    var cj = [], ce = [];
+    compiled.ja.forEach(function (p) {
+      var i = tj.indexOf(p.nt);
+      while (i !== -1) { cj.push({ rule: p.rule, term: p.term, start: i, end: i + p.nt.length, unless: p.unless }); i = tj.indexOf(p.nt, i + 1); }
+    });
+    compiled.en.forEach(function (p) {
+      p.re.lastIndex = 0; var m;
+      while ((m = p.re.exec(te)) !== null) {
+        var s = m.index + m[1].length;
+        ce.push({ rule: p.rule, term: p.term, start: s, end: s + m[2].length, unless: p.unless });
+        p.re.lastIndex = s + 1;
+      }
+    });
+    [[resolve(cj), tj], [resolve(ce), te]].forEach(function (pair) {
+      var txt = pair[1];
+      pair[0].forEach(function (c) {
+        if (c.rule.level === 'ok') return;
+        var why = near(txt, c.start, c.end, c.unless);
+        out.push({
+          ruleId: c.rule.id, level: why ? 'cleared' : c.rule.level, term: c.term, reason: c.rule.reason,
+          clearedBy: why || null, source: source,
+          context: txt.slice(Math.max(0, c.start - 12), c.end + 12)
+        });
+      });
+    });
+    return out;
+  }
+
+  function verdictOf(matches) {
+    if (matches.some(function (m) { return m.level === 'haram'; })) return 'haram';
+    if (matches.some(function (m) { return m.level === 'doubtful'; })) return 'doubtful';
+    return 'clear';
+  }
+
+  // Merge same rule + same term into one line with a count.
+  function group(matches) {
+    var map = {}, list = [];
+    matches.forEach(function (m) {
+      var k = m.level + '|' + m.ruleId + '|' + m.term;
+      if (map[k]) { map[k].count++; return; }
+      map[k] = Object.assign({ count: 1 }, m); list.push(map[k]);
+    });
+    list.sort(function (a, b) { return (LEVEL_RANK[b.level] || 0) - (LEVEL_RANK[a.level] || 0); });
+    return list;
+  }
+
+  /** Check a plain ingredients text (e.g. typed by the user). */
+  function checkText(text, rules) {
+    var compiled = compile(rules || root.HHC_RULES);
+    var has = String(text || '').trim().length > 0;
+    var matches = has ? group(scan(text, 'ingredients', compiled)) : [];
+    return { verdict: has ? verdictOf(matches) : 'unknown', matches: matches, hasIngredients: has };
+  }
+
+  function stripTag(t) { return String(t).replace(/^[a-z]{2}:/, '').replace(/-/g, ' '); }
+
+  /** Check an Open Food Facts product object. */
+  function checkProduct(p, rules) {
+    var compiled = compile(rules || root.HHC_RULES);
+    var texts = [], seen = {};
+    ['ingredients_text_ja', 'ingredients_text', 'ingredients_text_en'].forEach(function (f) {
+      var t = (p[f] || '').trim();
+      if (t && !seen[normJa(t)]) { seen[normJa(t)] = 1; texts.push({ field: f, text: t }); }
+    });
+    var matches = [];
+    texts.forEach(function (t) { matches = matches.concat(scan(t.text, 'ingredients', compiled)); });
+    var extra = [].concat(p.allergens_tags || [], p.traces_tags || []).map(stripTag).join(', ');
+    if (extra) matches = matches.concat(scan(extra, 'allergens', compiled));
+    var adds = (p.additives_tags || []).map(stripTag).join(', ');
+    if (adds) matches = matches.concat(scan(adds, 'additives', compiled));
+    matches = group(matches);
+
+    var labels = (p.labels_tags || []).join(' ');
+    var verdict = verdictOf(matches);
+    if (!texts.length && verdict === 'clear') verdict = 'unknown'; // nothing to judge from
+    return {
+      verdict: verdict, matches: matches, hasIngredients: texts.length > 0, ingredients: texts,
+      halalLabel: /\bhalal\b/.test(labels), veganLabel: /\b(vegan|vegetarian)\b/.test(labels)
+    };
+  }
+
+  /** JAN / EAN-13 / EAN-8 / UPC-A check. Returns {ok, code, checksumOk}. */
+  function checkBarcode(raw) {
+    var code = String(raw || '').normalize('NFKC').replace(/\D/g, '');
+    if (!/^(\d{8}|\d{12}|\d{13})$/.test(code)) return { ok: false, code: code, checksumOk: false };
+    var digits = code.split('').map(Number), check = digits.pop(), sum = 0;
+    digits.reverse().forEach(function (d, i) { sum += d * (i % 2 === 0 ? 3 : 1); });
+    return { ok: true, code: code, checksumOk: (10 - (sum % 10)) % 10 === check };
+  }
+
+  var HHC = { checkText: checkText, checkProduct: checkProduct, checkBarcode: checkBarcode, normJa: normJa, normEn: normEn };
+  root.HHC = HHC;
+  if (typeof module !== 'undefined' && module.exports) module.exports = HHC;
+})(typeof window !== 'undefined' ? window : globalThis);

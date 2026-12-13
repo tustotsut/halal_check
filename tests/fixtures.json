@@ -1,0 +1,15 @@
+[
+  { "_note": "Real data copied from the Open Food Facts product page on 2026-12-12 (ODbL)",
+    "code": "4902124072788", "product_name": "スーパーマリオグミ コーラ＆メロンソーダ", "brands": "Nobel",
+    "ingredients_text_ja": "砂糖（国内製造）、水飴、ゼラチン、果糖ぶどう糖液糖、濃縮果汁（リンゴ、レモン）、植物油脂／酸味料、香料、着色料（カラメル、紅麹、クチナシ）、光沢剤、（一部にリンゴ・ゼラチンを含む）",
+    "allergens_tags": ["en:apple", "en:gelatin"], "expect": "haram" },
+  { "_note": "Real data copied from the Open Food Facts product page on 2026-12-12 (ODbL)",
+    "code": "4901002133511", "product_name": "Golden Curry", "brands": "S&B",
+    "ingredients_text_ja": "小麦粉(国内製造)､パーム油・なたね油混合油脂､砂糖､食塩､カレー粉､でん粉､酵母エキス､香辛料､たん白加水分解物(ゼラチン)､ソースパウダー､焙煎香辛料(香辛料､コーン油)､ハーブオイル／調味料(アミノ酸等)､カラメル色素､酸味料､(一部に小麦・大豆・りんご・ゼラチンを含む)",
+    "allergens_tags": ["en:apple", "en:gelatin", "en:gluten", "en:soybeans"], "traces_tags": ["en:gelatin"], "expect": "haram" },
+  { "_note": "Real data copied from the Open Food Facts product page on 2026-12-12 (ODbL)",
+    "code": "4903013260132", "product_name": "mochitto kinako",
+    "ingredients_text_ja": "麦芽糖, 砂糖, 餅粉, きな粉ペースト (植物油脂, 意糖, き な粉, 脱脂粉乳, ココアバター), 水飴, きな粉, ゼラチン, トレハロース, 乳化剤",
+    "ingredients_text_en": "maltose, sugar, rice flour,flour paste(vegetable oil and fat, meaning sugar,flour, skim milk powder, cocoa butter), starch syrup, flour, gelatin, trehalose, emulsifier, (some of the ingredients contain soybeans)",
+    "allergens_tags": ["en:milk"], "expect": "haram" }
+]
