@@ -14,7 +14,8 @@ console.log('Real products (ingredients copied from Open Food Facts):');
 fixtures.forEach(p => {
   const r = HHC.checkProduct(p);
   expect(p.code + ' ' + p.product_name, r.verdict, p.expect);
-  r.matches.forEach(m => console.log('        ' + m.level.padEnd(8) + m.term + ' (' + m.source + ')' + (m.count > 1 ? ' x' + m.count : '')));
+  r.matches.forEach(m => console.log('        ' + m.level.padEnd(9) + m.term + ' (' + m.source + ')' + (m.count > 1 ? ' x' + m.count : '') +
+    m.also.map(a => ' + ' + a.term + ' (' + a.source + ')' + (a.count > 1 ? ' x' + a.count : '')).join('')));
 });
 
 console.log('\nText cases:');
@@ -47,6 +48,22 @@ const cases = [
   ['', 'unknown'],
 ];
 cases.forEach(([t, want]) => expect(JSON.stringify(t), HHC.checkText(t).verdict, want));
+
+console.log('\nProducts where the tags must follow the ingredient text:');
+const derived = [
+  ['soy emulsifier + e471 tag', { ingredients_text_ja: '小麦粉、乳化剤(大豆由来)', additives_tags: ['en:e471'] }, 'clear'],
+  ['fish gelatin + gelatin allergen', { ingredients_text_ja: '砂糖、ゼラチン(魚由来)', allergens_tags: ['en:gelatin'] }, 'clear'],
+  ['plain emulsifier + e471 tag', { ingredients_text_ja: '小麦粉、乳化剤', additives_tags: ['en:e471'] }, 'doubtful'],
+  ['no emulsifier in text, e471 tag', { ingredients_text_ja: '小麦粉、砂糖', additives_tags: ['en:e471'] }, 'doubtful'],
+];
+derived.forEach(([n, p, want]) => expect(n, HHC.checkProduct(p).verdict, want));
+
+console.log('\nOne line per finding:');
+fixtures.forEach(p => {
+  const ids = HHC.checkProduct(p).matches.map(m => m.level + ':' + m.ruleId);
+  expect(p.code + ' no repeated lines', ids.length === new Set(ids).size, true);
+});
+expect('gelatin line keeps the Japanese term first', HHC.checkProduct(fixtures[0]).matches[0].term, 'ゼラチン');
 
 console.log('\nBarcode check:');
 expect('4902124072788 valid', HHC.checkBarcode('4902124072788').checksumOk, true);

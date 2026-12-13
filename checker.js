@@ -113,16 +113,39 @@
     return 'clear';
   }
 
-  // Merge same rule + same term into one line with a count.
+  // One line per rule + level, so ゼラチン in the ingredients and "gelatin" in the
+  // allergen list show as one finding. The line keeps the first term found (the
+  // ingredients come first) and lists every other spelling/source in `also`.
   function group(matches) {
     var map = {}, list = [];
     matches.forEach(function (m) {
-      var k = m.level + '|' + m.ruleId + '|' + m.term;
-      if (map[k]) { map[k].count++; return; }
-      map[k] = Object.assign({ count: 1 }, m); list.push(map[k]);
+      var k = m.level + '|' + m.ruleId;
+      if (!map[k]) { map[k] = Object.assign({ count: 0, also: [] }, m); list.push(map[k]); }
+      var g = map[k];
+      if (!g.clearedBy && m.clearedBy) g.clearedBy = m.clearedBy;
+      if (m.term === g.term && m.source === g.source) { g.count++; return; }
+      var other = g.also.filter(function (a) { return a.term === m.term && a.source === m.source; })[0];
+      if (other) other.count++; else g.also.push({ term: m.term, source: m.source, count: 1 });
     });
     list.sort(function (a, b) { return (LEVEL_RANK[b.level] || 0) - (LEVEL_RANK[a.level] || 0); });
     return list;
+  }
+
+  // Open Food Facts makes the allergen and additive tags from the ingredient text.
+  // If the ingredient text names a rule and every mention there is cleared
+  // (乳化剤(大豆由来), ゼラチン(魚由来)), the tags for that rule are cleared too.
+  function clearDerived(matches) {
+    var byRule = {};
+    matches.forEach(function (m) {
+      if (m.source !== 'ingredients') return;
+      var r = byRule[m.ruleId] || (byRule[m.ruleId] = { all: true, why: null });
+      if (m.level === 'cleared') r.why = r.why || m.clearedBy; else r.all = false;
+    });
+    return matches.map(function (m) {
+      var r = byRule[m.ruleId];
+      if (m.source === 'ingredients' || !r || !r.all || m.level === 'cleared') return m;
+      return Object.assign({}, m, { level: 'cleared', clearedBy: r.why });
+    });
   }
 
   /** Check a plain ingredients text (e.g. typed by the user). */
@@ -149,7 +172,7 @@
     if (extra) matches = matches.concat(scan(extra, 'allergens', compiled));
     var adds = (p.additives_tags || []).map(stripTag).join(', ');
     if (adds) matches = matches.concat(scan(adds, 'additives', compiled));
-    matches = group(matches);
+    matches = group(clearDerived(matches));
 
     var labels = (p.labels_tags || []).join(' ');
     var verdict = verdictOf(matches);
