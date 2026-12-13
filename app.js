@@ -41,7 +41,9 @@
       c_copy: 'বারকোড কপি করুন', c_copied: 'কপি হয়েছে',
       c_tips: 'খেয়াল রাখুন: ছবি সোজা করে, ভালো আলোয় তুলুন। ছবিতে কোনো মানুষের মুখ রাখবেন না। যা যোগ করবেন তা সবার জন্য খোলা থাকবে।',
       c_after: 'যোগ করার পর এখানে আবার এই কোড দিয়ে যাচাই করুন। কখনো কখনো দেখাতে কয়েক মিনিট লাগে।',
-      c_now: 'এখনই জানতে চাইলে প্যাকেটের 原材料名 নিচের "উপাদান নিজে লিখে যাচাই" বক্সে লিখুন।'
+      c_now: 'এখনই জানতে চাইলে প্যাকেটের 原材料名 নিচের "উপাদান নিজে লিখে যাচাই" বক্সে লিখুন।',
+      h_title: 'আগের স্ক্যান', h_clear: 'সব মুছুন', h_confirm: 'আগের সব স্ক্যান মুছে ফেলবেন?',
+      h_help: 'চাপলে আবার নতুন করে যাচাই হবে। এই তালিকা শুধু এই ফোনেই থাকে।', h_noName: 'নাম জানা নেই'
     },
     en: {
       scanTitle: 'Scan a barcode', scanStart: 'Start camera', scanStop: 'Stop',
@@ -78,7 +80,9 @@
       c_copy: 'Copy barcode', c_copied: 'Copied',
       c_tips: 'Tips: take photos straight on, in good light. Keep people\'s faces out of photos. What you add is open for everyone.',
       c_after: 'After adding, check this code here again. It can take a few minutes to show.',
-      c_now: 'To know right now, type the 原材料名 from the pack into the "Check ingredients you type" box below.'
+      c_now: 'To know right now, type the 原材料名 from the pack into the "Check ingredients you type" box below.',
+      h_title: 'Recent scans', h_clear: 'Clear all', h_confirm: 'Delete all recent scans?',
+      h_help: 'Tap one to check it again with fresh data. This list stays on this phone only.', h_noName: 'Name unknown'
     }
   };
 
@@ -92,6 +96,7 @@
     document.documentElement.lang = lang;
     $('langBtn').textContent = lang === 'bn' ? 'English' : 'বাংলা';
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    renderHistory();
     if (last && last.notFound) showNotFound(last.notFound);
     else if (last) render(last);
   }
@@ -188,6 +193,48 @@
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  // ---------- scan history (kept only in this browser) ----------
+  var HKEY = 'hhc-history', HMAX = 50;
+  function loadHistory() {
+    try { var a = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveHistory(a) { try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (e) { /* storage full or blocked */ } }
+
+  // one entry per barcode; scanning it again moves it to the top with the new result
+  function addHistory(code, product, verdict) {
+    var p = product || {};
+    var a = loadHistory().filter(function (x) { return x.code !== code; });
+    a.unshift({ code: code, name: p.product_name_ja || p.product_name || p.product_name_en || '',
+                brand: p.brands || '', img: p.image_front_small_url || '', verdict: verdict, time: Date.now() });
+    saveHistory(a.slice(0, HMAX));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var a = loadHistory();
+    $('historyCard').hidden = !a.length;
+    var fmt = function (ms) {
+      try { return new Date(ms).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
+      catch (e) { return new Date(ms).toLocaleString(); }
+    };
+    $('historyList').innerHTML = a.map(function (x) {
+      return '<li><button type="button" class="history-item" data-code="' + esc(x.code) + '">' +
+        (x.img ? '<img src="' + esc(x.img) + '" alt="">' : '<span class="noimg"></span>') +
+        '<span class="h-text"><strong>' + esc(x.name || t('h_noName')) + '</strong>' +
+        '<span class="muted">' + (x.brand ? esc(x.brand) + ' · ' : '') + 'JAN ' + esc(x.code) + '<br>' + esc(fmt(x.time)) + '</span></span>' +
+        '<span class="h-verdict v-' + esc(x.verdict) + '">' + esc(t('v_' + x.verdict)) + '</span></button></li>';
+    }).join('');
+  }
+
+  $('historyList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-code]');
+    if (b) lookup(b.getAttribute('data-code'));
+  });
+  $('historyClear').onclick = function () {
+    if (!confirm(t('h_confirm'))) return;
+    saveHistory([]); renderHistory();
+  };
+
   // ---------- lookup ----------
   function lookup(raw) {
     var b = HHC.checkBarcode(raw);
@@ -197,9 +244,10 @@
     fetch(API + b.code + '.json?fields=' + FIELDS)
       .then(function (res) { return res.json().catch(function () { return { status: 0 }; }); })
       .then(function (data) {
-        if (!data || data.status !== 1 || !data.product) { showNotFound(b.code); return; }
+        if (!data || data.status !== 1 || !data.product) { addHistory(b.code, null, 'unknown'); showNotFound(b.code); return; }
         data.product.code = data.product.code || b.code;
         last = { product: data.product, result: HHC.checkProduct(data.product) };
+        addHistory(b.code, data.product, last.result.verdict);
         render(last);
       })
       .catch(function () { message(esc(t('netError'))); });

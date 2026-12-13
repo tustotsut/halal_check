@@ -47,5 +47,17 @@ mark.haram { background: #fecaca; } mark.doubtful { background: #fde68a; } mark.
 a.btn { display: inline-block; padding: 10px 14px; border-radius: 8px; background: #166534; color: #fff; text-decoration: none; font-weight: 600; }
 a.btn.secondary { background: #6b7280; }
 .small-btn { padding: 4px 10px; font-size: .85rem; background: #6b7280; }
+.history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-head h2 { margin: 0; }
+ul.history { list-style: none; padding: 0; margin: 8px 0 0; }
+ul.history li { border-top: 1px solid #eef0f3; }
+.history-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 2px; background: none; color: inherit;
+                text-align: left; border-radius: 0; }
+.history-item:hover { background: #f9fafb; }
+.history-item img, .history-item .noimg { width: 44px; height: 44px; flex: none; object-fit: contain; border-radius: 6px; background: #f4f5f7; }
+.h-text { flex: 1; min-width: 0; font-size: .95rem; }
+.h-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.h-text .muted { display: block; margin: 0; font-size: .8rem; }
+.h-verdict { flex: none; max-width: 38%; color: #fff; font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-align: center; }
 .disclaimer { font-size: .85rem; color: #4b5563; padding: 0 4px; }
 footer { text-align: center; font-size: .8rem; color: #6b7280; padding: 16px; }
