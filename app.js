@@ -434,7 +434,8 @@
   // Otherwise (iPhone, desktop) the same API comes from zxing-cpp compiled to wasm,
   // loaded only the first time. It reads the full camera image, so small or
   // slightly blurred barcodes still work.
-  var ZXING_JS = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js';
+  var ZXING_JS = ['https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js',
+                  'https://unpkg.com/barcode-detector@3.2.6/dist/iife/ponyfill.js']; // second one if the first fails
   var FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e'];
   var detectorP = null, stream = null, scanning = false;
 
@@ -445,7 +446,9 @@
       : Promise.resolve(false);
     detectorP = native.then(function (ok) {
       if (ok) return new BarcodeDetector({ formats: FORMATS });
-      return (window.BarcodeDetectionAPI ? Promise.resolve() : loadScript(ZXING_JS)).then(function () {
+      var load = window.BarcodeDetectionAPI ? Promise.resolve()
+        : loadScript(ZXING_JS[0]).catch(function () { return loadScript(ZXING_JS[1]); });
+      return load.then(function () {
         return new BarcodeDetectionAPI.BarcodeDetector({ formats: FORMATS });
       });
     });
@@ -469,12 +472,14 @@
     $('camVideo').srcObject = null;
   }
 
+  var detectErrors = 0;
   function scanLoop(det) {
     var v = $('camVideo');
     if (!scanning) return;
     var next = function () { if (scanning) setTimeout(function () { scanLoop(det); }, 120); };
     if (v.readyState < 2) { next(); return; }
     det.detect(v).then(function (codes) {
+      detectErrors = 0;
       if (!scanning) return;
       var hit = codes.filter(function (c) { return HHC.checkBarcode(c.rawValue).checksumOk; })[0];
       if (!hit) { next(); return; }
@@ -482,7 +487,11 @@
       $('scanMsg').textContent = '';
       stopScan();
       lookup(hit.rawValue);
-    }, next);
+    }, function () {
+      // the decoder itself keeps failing (e.g. its wasm file did not download): say so instead of waiting forever
+      if (++detectErrors >= 15) { stopScan(); detectorP = null; $('scanMsg').textContent = t('libMissing'); return; }
+      next();
+    });
   }
 
   $('scanBtn').onclick = function () {
@@ -490,7 +499,7 @@
       $('scanMsg').textContent = t('camNeedHttps'); return;
     }
     $('scanBtn').hidden = true; $('stopBtn').hidden = false; $('scanMsg').textContent = t('scanning');
-    scanning = true;
+    scanning = true; detectErrors = 0;
     // ask for a sharp picture: high resolution, back camera, continuous autofocus where supported
     var cam = navigator.mediaDevices.getUserMedia({ audio: false, video: {
       facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
